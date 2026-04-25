@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa EDCS — Trabalhadores da Educação</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f2ee;--surface:#fff;--ink:#1a1612;--soft:#5a5550;--accent:#1d4e3f;--al:#e8f0ed;--am:#2d6b57;--bd:#ddd8d2;--err:#c0392b;--warn:#e67e22;--r:10px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);padding-bottom:60px}
+
+/* HEADER */
+.hdr{background:var(--accent);padding:32px 24px 24px;overflow:hidden;position:relative}
+.hdr::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.05)}
+.htag{font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:7px}
+.hdr h1{font-family:'DM Serif Display',serif;font-size:clamp(19px,3vw,26px);color:#fff;line-height:1.25;margin-bottom:9px;position:relative;z-index:1}
+.hsub{font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.6;max-width:500px}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.pill{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:3px 11px;font-size:11px;color:rgba(255,255,255,.82);font-weight:500}
+
+/* NOTICE */
+.notice{background:var(--al);border-left:4px solid var(--accent);margin:18px auto;max-width:700px;padding:11px 16px;border-radius:0 8px 8px 0;font-size:12.5px;color:var(--accent);line-height:1.6}
+
+/* PROGRESS */
+.pw{max-width:700px;margin:0 auto 6px;padding:0 14px}
+.plbl{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-bottom:4px;font-weight:500}
+.pb{height:4px;background:var(--bd);border-radius:99px;overflow:hidden}
+.pf{height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease;width:0%}
+
+/* CONTAINER */
+.cnt{max-width:700px;margin:0 auto;padding:0 14px}
+
+/* SECTION */
+.sec{background:var(--surface);border-radius:var(--r);margin-bottom:12px;overflow:hidden;border:1px solid var(--bd);display:none}
+.sec.active{display:block;animation:fu .28s ease}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sh{background:var(--accent);padding:11px 20px}
+.sn{font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:1px}
+.st{font-family:'DM Serif Display',serif;font-size:16px;color:#fff}
+.sb{padding:20px}
+
+/* QUESTION */
+.q{margin-bottom:22px}.q:last-child{margin-bottom:0}
+.ql{font-size:13px;font-weight:600;color:var(--ink);line-height:1.5;margin-bottom:9px;display:flex;gap:6px;align-items:flex-start}
+.qn{color:var(--accent);font-weight:700;flex-shrink:0;min-width:22px}
+.req{color:var(--err);font-size:11px;margin-left:2px}
+.mhint{font-size:11px;color:var(--soft);margin-bottom:7px;font-style:italic;display:flex;justify-content:space-between;align-items:center}
+.cnt-badge{background:var(--al);color:var(--accent);font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;font-style:normal}
+.cnt-badge.at-max{background:#fdecea;color:var(--err)}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid var(--bd);border-radius:7px;cursor:pointer;transition:all .14s;font-size:13px;color:var(--ink);user-select:none}
+.opt:hover:not(.disabled){border-color:var(--am);background:var(--al)}
+.opt.sel{border-color:var(--accent);background:var(--al);color:var(--accent);font-weight:500}
+.opt.disabled{opacity:.4;cursor:default}
+.odot{width:16px;height:16px;border-radius:50%;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .14s}
+.opt.sel .odot{border-color:var(--accent);background:var(--accent)}
+.odot::after{content:'';width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
+.opt.sel .odot::after{opacity:1}
+.obox{width:16px;height:16px;border-radius:4px;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .14s}
+.opt.sel .obox{border-color:var(--accent);background:var(--accent);color:#fff}
+
+/* CONDITIONAL */
+.cond-field{display:none;margin-top:8px;padding:12px;background:#fafaf9;border-radius:7px;border:1px solid var(--bd)}
+.cond-field.show{display:block}
+
+/* TEXTAREA / INPUT */
+textarea{width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);resize:vertical;min-height:72px;outline:none;transition:border-color .14s;background:#fafaf9}
+textarea:focus{border-color:var(--accent);background:#fff}
+textarea:disabled{opacity:.5;cursor:default}
+
+/* VALIDATION ERROR */
+.verr{color:var(--err);font-size:11.5px;margin-top:5px;display:none;font-weight:500}
+.verr.show{display:block}
+.q.has-error .ql{color:var(--err)}
+.q.has-error .opts .opt:not(.sel){border-color:#f5b7b1}
+
+/* NAV */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px}
+.btn{padding:9px 24px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .14s}
+.btn-b{background:transparent;border:1.5px solid var(--bd);color:var(--soft)}
+.btn-b:hover{border-color:var(--accent);color:var(--accent)}
+.btn-n{background:var(--accent);color:#fff;margin-left:auto}
+.btn-n:hover{background:var(--am)}
+.btn-s{background:var(--accent);color:#fff;margin-left:auto;padding:11px 30px;font-size:14px}
+.nlbl{font-size:11px;color:var(--soft);font-weight:500}
+
+/* GATE */
+#gate{background:var(--surface);border-radius:var(--r);border:1px solid var(--bd);overflow:hidden;margin-bottom:12px}
+#excl{display:none;background:var(--surface);border-radius:var(--r);border:1px solid var(--bd);padding:36px 24px;text-align:center;color:var(--soft);font-size:13px;line-height:1.7}
+#excl.show{display:block}
+
+/* THANK YOU + PROFILE */
+#ty{display:none;background:var(--surface);border-radius:var(--r);border:1px solid var(--bd);padding:0;overflow:hidden}
+#ty.show{display:block;animation:fu .4s ease}
+.ty-hdr{background:var(--accent);padding:28px 24px;text-align:center}
+.ty-ic{width:52px;height:52px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px}
+#ty h2{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;margin-bottom:6px}
+.ty-hdr p{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;max-width:380px;margin:0 auto}
+.ty-body{padding:20px}
+.profile-ttl{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft);margin-bottom:12px}
+.profile-card{background:var(--al);border:1px solid #c0d9cf;border-radius:8px;padding:14px;margin-bottom:10px}
+.pc-label{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.pc-val{font-size:13px;color:var(--ink);line-height:1.5}
+.tension-card{background:#fef9ec;border:1px solid #f0d98e;border-radius:8px;padding:14px;margin-bottom:10px}
+.tension-card .pc-label{color:var(--warn)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="htag">Formulário B — Pesquisa de Campo · EDCS 2025</div>
+  <h1>Educação Digital Crítica e Segura<br>no Ensino Fundamental</h1>
+  <p class="hsub">Percepções de trabalhadores do segmento educacional sobre desafios digitais, formação docente e viabilidade de política pública.</p>
+  <div class="pills">
+    <span class="pill">⏱ 8–12 min</span>
+    <span class="pill">🔒 Anônimo</span>
+    <span class="pill">10 seções · 44 questões</span>
+    <span class="pill">✓ Campos obrigatórios validados</span>
+  </div>
+</div>
+
+<div class="cnt">
+  <div class="notice"><strong>Público-alvo:</strong> Professores, coordenadores, diretores, gestores, orientadores e demais trabalhadores da educação com vivência no ambiente escolar digital.</div>
+
+  <div class="pw">
+    <div class="plbl"><span id="ptxt">Filtro inicial</span><span id="ppct">0%</span></div>
+    <div class="pb"><div class="pf" id="pf"></div></div>
+  </div>
+
+  <!-- GATE -->
+  <div id="gate">
+    <div class="sh"><div class="sn">Antes de começar</div><div class="st">Filtro de participação</div></div>
+    <div class="sb">
+      <div class="q" id="gq1-wrap">
+        <div class="ql"><span class="qn">F1.</span><span>Você utiliza internet, celular, redes sociais ou ferramentas digitais com alguma frequência?<span class="req">*</span></span></div>
+        <div class="opts" id="gq1"></div>
+        <div class="verr" id="gq1-err">Responda esta pergunta para continuar.</div>
+      </div>
+      <div class="q" id="gq2-wrap">
+        <div class="ql"><span class="qn">F2.</span><span>No seu trabalho, você observa ou lida com situações envolvendo uso de tecnologias digitais por estudantes?<span class="req">*</span></span></div>
+        <div class="opts" id="gq2"></div>
+        <div class="verr" id="gq2-err">Responda esta pergunta para continuar.</div>
+      </div>
+      <div class="nav"><button class="btn btn-n" onclick="checkGate()">Continuar →</button></div>
+    </div>
+  </div>
+
+  <div id="excl"><div style="font-size:28px;margin-bottom:12px">🙏</div><strong style="font-size:15px;color:var(--ink);display:block;margin-bottom:6px">Agradecemos sua disponibilidade.</strong>Esta pesquisa é direcionada a pessoas com vivência prática no ambiente digital educacional.</div>
+
+  <!-- S1 -->
+  <div id="s1" class="sec">
+    <div class="sh"><div class="sn">Seção 1 de 10</div><div class="st">Perfil Profissional</div></div>
+    <div class="sb">
+      <div class="q" id="q1-wrap"><div class="ql"><span class="qn">1.</span><span>Função principal<span class="req">*</span></span></div><div class="opts" id="q1"></div><div class="verr" id="q1-err">Selecione uma opção.</div></div>
+      <div class="q" id="q2-wrap"><div class="ql"><span class="qn">2.</span><span>Tempo de atuação na educação<span class="req">*</span></span></div><div class="opts" id="q2"></div><div class="verr" id="q2-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">3.</span><span>Etapa em que atua diretamente</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q3">0 marcadas</span></div><div class="opts" id="q3"></div></div>
+      <div class="q" id="q4-wrap"><div class="ql"><span class="qn">4.</span><span>Tipo de instituição<span class="req">*</span></span></div><div class="opts" id="q4"></div><div class="verr" id="q4-err">Selecione uma opção.</div></div>
+      <div class="q" id="q5-wrap"><div class="ql"><span class="qn">5.</span><span>Localização da escola/rede<span class="req">*</span></span></div><div class="opts" id="q5"></div><div class="verr" id="q5-err">Selecione uma opção.</div></div>
+      <div class="nav"><span class="nlbl">1 / 10</span><button class="btn btn-n" onclick="advance(2,['q1','q2','q4','q5'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S2 -->
+  <div id="s2" class="sec">
+    <div class="sh"><div class="sn">Seção 2 de 10</div><div class="st">Percepção sobre Estudantes e Ambiente Digital</div></div>
+    <div class="sb">
+      <div class="q"><div class="ql"><span class="qn">6.</span><span>Os estudantes chegam à escola fortemente influenciados pelo ambiente digital?</span></div><div class="opts" id="q6"></div></div>
+      <div class="q"><div class="ql"><span class="qn">7.</span><span>Quais comportamentos digitais você percebe com mais frequência?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q7">0 marcadas</span></div><div class="opts" id="q7"></div></div>
+      <!-- Q8 e Q9 formam par de consistência: Q8 avalia percepção, Q9 verifica realidade -->
+      <div class="q" id="q8-wrap"><div class="ql"><span class="qn">8.</span><span>Saber usar celular significa que o estudante tem maturidade digital?<span class="req">*</span></span></div><div class="opts" id="q8"></div><div class="verr" id="q8-err">Selecione uma opção.</div></div>
+      <div class="q" id="q9-wrap"><div class="ql"><span class="qn">9.</span><span>A escola tem sido chamada a lidar com problemas digitais ocorridos fora do espaço escolar?<span class="req">*</span></span></div><div class="opts" id="q9"></div><div class="verr" id="q9-err">Selecione uma opção.</div></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(1)">← Voltar</button><span class="nlbl">2 / 10</span><button class="btn btn-n" onclick="advance(3,['q8','q9'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S3 -->
+  <div id="s3" class="sec">
+    <div class="sh"><div class="sn">Seção 3 de 10</div><div class="st">Riscos Digitais no Contexto Escolar</div></div>
+    <div class="sb">
+      <div class="q"><div class="ql"><span class="qn">10.</span><span>Quais riscos digitais mais preocupam você no contexto educacional?</span></div><div class="mhint">Marque até 6.<span class="cnt-badge" id="cnt-q10">0 / 6</span></div><div class="opts" id="q10"></div></div>
+      <!-- Q11 e Q12 formam par: se há protocolo (Q11=Sim), Q12 deve mostrar poucas dificuldades -->
+      <div class="q" id="q11-wrap"><div class="ql"><span class="qn">11.</span><span>A escola/rede possui protocolo claro para lidar com cyberbullying, exposição de imagem ou ameaças online?<span class="req">*</span></span></div><div class="opts" id="q11"></div><div class="verr" id="q11-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">12.</span><span>Quando ocorre um problema digital, qual costuma ser a principal dificuldade?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q12">0 marcadas</span></div><div class="opts" id="q12"></div></div>
+      <div class="q" id="q13-wrap"><div class="ql"><span class="qn">13.</span><span>Você já acompanhou ou soube de algum caso de problema digital com estudante?<span class="req">*</span></span></div><div class="opts" id="q13"></div><div class="verr" id="q13-err">Selecione uma opção.</div></div>
+      <!-- Q14 só aparece se Q13 = "Sim" -->
+      <div class="cond-field" id="q14-cond">
+        <div class="ql" style="margin-bottom:7px"><span class="qn">14.</span><span>Que tipo de situação ocorreu? (Não cite nomes.)</span></div>
+        <textarea id="q14" placeholder="Descreva brevemente..."></textarea>
+      </div>
+      <div class="nav"><button class="btn btn-b" onclick="go(2)">← Voltar</button><span class="nlbl">3 / 10</span><button class="btn btn-n" onclick="advance(4,['q11','q13'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S4 -->
+  <div id="s4" class="sec">
+    <div class="sh"><div class="sn">Seção 4 de 10</div><div class="st">Educação Digital como Política Pedagógica</div></div>
+    <div class="sb">
+      <div class="q" id="q15-wrap"><div class="ql"><span class="qn">15.</span><span>A escola deve trabalhar educação digital crítica e segura de forma planejada e contínua?<span class="req">*</span></span></div><div class="opts" id="q15"></div><div class="verr" id="q15-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">16.</span><span>Educação digital deve tratar de quê?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q16">0 marcadas</span></div><div class="opts" id="q16"></div></div>
+      <!-- Q17 e Q18 formam par: se Q17=Disciplina própria mas Q18 inclui "Falta de tempo na matriz", revela tensão -->
+      <div class="q" id="q17-wrap"><div class="ql"><span class="qn">17.</span><span>Qual modelo você considera mais viável?<span class="req">*</span></span></div><div class="opts" id="q17"></div><div class="verr" id="q17-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">18.</span><span>Qual seria o maior obstáculo para implementar essa proposta?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q18">0 marcadas</span></div><div class="opts" id="q18"></div></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(3)">← Voltar</button><span class="nlbl">4 / 10</span><button class="btn btn-n" onclick="advance(5,['q15','q17'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S5 -->
+  <div id="s5" class="sec">
+    <div class="sh"><div class="sn">Seção 5 de 10</div><div class="st">Progressão por Idade e Ano Escolar</div></div>
+    <div class="sb">
+      <div class="q" id="q19-wrap"><div class="ql"><span class="qn">19.</span><span>A partir de qual etapa é adequado iniciar conteúdos de proteção digital?<span class="req">*</span></span></div><div class="opts" id="q19"></div><div class="verr" id="q19-err">Selecione uma opção.</div></div>
+      <!-- Q20, Q21, Q22 formam escala de progressão — respostas contraditórias (ex: Q19 diz só no Fund.II mas Q20 diz Muito adequado) revelam inconsistência -->
+      <div class="q" id="q20-wrap"><div class="ql"><span class="qn">20.</span><span>É adequado trabalhar 1º e 2º anos com proteção básica e histórias (sem uso de IA)?<span class="req">*</span></span></div><div class="opts" id="q20"></div><div class="verr" id="q20-err">Selecione uma opção.</div></div>
+      <div class="q" id="q21-wrap"><div class="ql"><span class="qn">21.</span><span>É adequado trabalhar do 3º ao 5º ano com pensamento crítico, verificação e IA mediada?<span class="req">*</span></span></div><div class="opts" id="q21"></div><div class="verr" id="q21-err">Selecione uma opção.</div></div>
+      <div class="q" id="q22-wrap"><div class="ql"><span class="qn">22.</span><span>É adequado trabalhar do 6º ao 9º ano com deepfake, sextorsão, dados e cidadania digital?<span class="req">*</span></span></div><div class="opts" id="q22"></div><div class="verr" id="q22-err">Selecione uma opção.</div></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(4)">← Voltar</button><span class="nlbl">5 / 10</span><button class="btn btn-n" onclick="advance(6,['q19','q20','q21','q22'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S6 -->
+  <div id="s6" class="sec">
+    <div class="sh"><div class="sn">Seção 6 de 10</div><div class="st">Inteligência Artificial na Escola</div></div>
+    <div class="sb">
+      <div class="q" id="q23-wrap"><div class="ql"><span class="qn">23.</span><span>Você percebe ou acredita que estudantes já usam IA para tarefas escolares?<span class="req">*</span></span></div><div class="opts" id="q23"></div><div class="verr" id="q23-err">Selecione uma opção.</div></div>
+      <!-- Q24 e Q25 formam par de coerência: Q24 posição da escola, Q25 validação do princípio -->
+      <div class="q" id="q24-wrap"><div class="ql"><span class="qn">24.</span><span>Qual deve ser o papel da escola diante da IA?<span class="req">*</span></span></div><div class="opts" id="q24"></div><div class="verr" id="q24-err">Selecione uma opção.</div></div>
+      <div class="q" id="q25-wrap"><div class="ql"><span class="qn">25.</span><span>Você concorda com: "O estudante pensa primeiro; a IA entra depois como provocação, mediada pelo professor"?<span class="req">*</span></span></div><div class="opts" id="q25"></div><div class="verr" id="q25-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">26.</span><span>Quais habilidades devem ser desenvolvidas antes do uso autônomo de IA?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q26">0 marcadas</span></div><div class="opts" id="q26"></div></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(5)">← Voltar</button><span class="nlbl">6 / 10</span><button class="btn btn-n" onclick="advance(7,['q23','q24','q25'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S7 -->
+  <div id="s7" class="sec">
+    <div class="sh"><div class="sn">Seção 7 de 10</div><div class="st">Formação Docente</div></div>
+    <div class="sb">
+      <!-- Q27 e Q28 formam par: se Q27=Sim mas Q28 tem muitos temas marcados, revela auto-percepção inflada -->
+      <div class="q" id="q27-wrap"><div class="ql"><span class="qn">27.</span><span>Você se sente preparado(a) para trabalhar temas de educação digital crítica e segura?<span class="req">*</span></span></div><div class="opts" id="q27"></div><div class="verr" id="q27-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">28.</span><span>Quais temas deveriam compor a formação docente nessa área?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q28">0 marcadas</span></div><div class="opts" id="q28"></div></div>
+      <div class="q" id="q29-wrap"><div class="ql"><span class="qn">29.</span><span>Qual formato de formação seria mais viável?<span class="req">*</span></span></div><div class="opts" id="q29"></div><div class="verr" id="q29-err">Selecione uma opção.</div></div>
+      <div class="q" id="q30-wrap"><div class="ql"><span class="qn">30.</span><span>Qual carga horária mínima você considera adequada?<span class="req">*</span></span></div><div class="opts" id="q30"></div><div class="verr" id="q30-err">Selecione uma opção.</div></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(6)">← Voltar</button><span class="nlbl">7 / 10</span><button class="btn btn-n" onclick="advance(8,['q27','q29','q30'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S8 -->
+  <div id="s8" class="sec">
+    <div class="sh"><div class="sn">Seção 8 de 10</div><div class="st">Condições de Implementação</div></div>
+    <div class="sb">
+      <div class="q" id="q31-wrap"><div class="ql"><span class="qn">31.</span><span>A escola/rede possui estrutura mínima? (TV, projetor, computador, internet)<span class="req">*</span></span></div><div class="opts" id="q31"></div><div class="verr" id="q31-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">32.</span><span>Quais recursos seriam necessários para implementar?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q32">0 marcadas</span></div><div class="opts" id="q32"></div></div>
+      <div class="q" id="q33-wrap"><div class="ql"><span class="qn">33.</span><span>Considera viável uma aula semanal ou encontros quinzenais para educação digital?<span class="req">*</span></span></div><div class="opts" id="q33"></div><div class="verr" id="q33-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">34.</span><span>Como essa política poderia ser melhor inserida na escola?</span></div><textarea id="q34" placeholder="Sua sugestão (opcional)..."></textarea></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(7)">← Voltar</button><span class="nlbl">8 / 10</span><button class="btn btn-n" onclick="advance(9,['q31','q33'])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S9 -->
+  <div id="s9" class="sec">
+    <div class="sh"><div class="sn">Seção 9 de 10</div><div class="st">Relação com Famílias e Rede de Proteção</div></div>
+    <div class="sb">
+      <div class="q"><div class="ql"><span class="qn">35.</span><span>As famílias estão preparadas para orientar crianças no ambiente digital?</span></div><div class="opts" id="q35"></div></div>
+      <div class="q"><div class="ql"><span class="qn">36.</span><span>A escola deve orientar as famílias sobre segurança digital, IA e proteção de dados?</span></div><div class="opts" id="q36"></div></div>
+      <div class="q"><div class="ql"><span class="qn">37.</span><span>Que tipo de material seria útil para as famílias?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q37">0 marcadas</span></div><div class="opts" id="q37"></div></div>
+      <div class="q"><div class="ql"><span class="qn">38.</span><span>A escola/rede possui articulação com conselho tutelar ou rede de proteção para casos digitais graves?</span></div><div class="opts" id="q38"></div></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(8)">← Voltar</button><span class="nlbl">9 / 10</span><button class="btn btn-n" onclick="advance(10,[])">Próximo →</button></div>
+    </div>
+  </div>
+
+  <!-- S10 -->
+  <div id="s10" class="sec">
+    <div class="sh"><div class="sn">Seção 10 de 10</div><div class="st">Avaliação da Proposta</div></div>
+    <div class="sb">
+      <div class="q" id="q39-wrap"><div class="ql"><span class="qn">39.</span><span>É importante que redes criem uma política pública de Educação Digital Crítica e Segura?<span class="req">*</span></span></div><div class="opts" id="q39"></div><div class="verr" id="q39-err">Selecione uma opção.</div></div>
+      <div class="q"><div class="ql"><span class="qn">40.</span><span>Qual deve ser o principal objetivo dessa política?</span></div><div class="mhint">Escolha até 3.<span class="cnt-badge" id="cnt-q40">0 / 3</span></div><div class="opts" id="q40"></div></div>
+      <div class="q"><div class="ql"><span class="qn">41.</span><span>Qual tema você considera indispensável nessa política?</span></div><textarea id="q41" placeholder="Sua resposta (opcional)..."></textarea></div>
+      <div class="q"><div class="ql"><span class="qn">42.</span><span>Qual sua maior preocupação sobre a implementação?</span></div><textarea id="q42" placeholder="Sua resposta (opcional)..."></textarea></div>
+      <div class="q"><div class="ql"><span class="qn">43.</span><span>Que sugestão você daria para melhorar a política nas escolas?</span></div><textarea id="q43" placeholder="Sua sugestão (opcional)..."></textarea></div>
+      <div class="q"><div class="ql"><span class="qn">44.</span><span>Em uma frase: que tipo de estudante essa política deveria ajudar a formar?</span></div><textarea id="q44" placeholder="Sua resposta em uma frase..."></textarea></div>
+      <div class="nav"><button class="btn btn-b" onclick="go(9)">← Voltar</button><span class="nlbl">10 / 10</span><button class="btn btn-s" onclick="submitForm()">Enviar respostas ✓</button></div>
+    </div>
+  </div>
+
+  <!-- THANK YOU -->
+  <div id="ty">
+    <div class="ty-hdr">
+      <div class="ty-ic">✓</div>
+      <h2>Respostas enviadas!</h2>
+      <p>Obrigado pela participação. Suas percepções contribuirão para a construção da política pública EDCS.</p>
+    </div>
+    <div class="ty-body">
+      <div class="profile-ttl">Perfil identificado com base nas suas respostas</div>
+      <div id="profile-cards"></div>
+      <div id="tension-cards"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVWgKO0MQ5jCF49gW4EG5y10FpmOtEfUcsWXTjaoq7JjLMwq0oyjYzZtpC5UbQh7xt/exec';
+
+const D = {
+  gq1:{t:'r',opts:['Sim, uso diariamente','Sim, uso algumas vezes por semana','Uso raramente','Não uso']},
+  gq2:{t:'r',opts:['Sim, frequentemente','Sim, às vezes','Raramente','Não observo esse tipo de situação']},
+  q1:{t:'r',opts:['Professor(a)','Coordenador(a) pedagógico(a)','Diretor(a) escolar','Orientador(a) educacional','Psicólogo(a) escolar','Gestor(a) público da educação','Técnico(a) de secretaria','Outro']},
+  q2:{t:'r',opts:['Menos de 1 ano','1 a 3 anos','4 a 7 anos','8 a 15 anos','Mais de 15 anos']},
+  q3:{t:'c',max:99,opts:['Ed. Infantil','Fund. I (1º ao 5º)','Fund. II (6º ao 9º)','Ensino Médio','EJA','Gestão de várias etapas','Outro']},
+  q4:{t:'r',opts:['Pública municipal','Pública estadual','Privada','Comunitária/filantrópica','Outra']},
+  q5:{t:'r',opts:['Capital ou região metropolitana','Cidade de médio porte','Cidade pequena','Zona rural','Outro']},
+  q6:{t:'r',opts:['Sim, muito','Sim, parcialmente','Pouco','Não percebo','Não sei responder']},
+  q7:{t:'c',max:99,opts:['Uso excessivo de celular','Dependência de vídeos curtos','Dificuldade de concentração','Cyberbullying','Exposição de imagem','Contato com desconhecidos','Uso de IA em tarefas','Fake news/desinformação','Conflitos em grupos de mensagem','Outro']},
+  q8:{t:'r',opts:['Sim','Parcialmente','Não','Não sei responder']},
+  q9:{t:'r',opts:['Sim, frequentemente','Sim, às vezes','Raramente','Nunca','Não sei responder']},
+  q10:{t:'c',max:6,opts:['Cyberbullying','Predadores digitais/aliciamento','Exposição indevida de imagem','Vazamento de fotos ou vídeos','Pornografia infantil/exploração digital','Fake news/desinformação','IA para fraudar tarefas','Dependência de telas','Ansiedade/comparação social','Golpes digitais','Discurso de ódio','Deepfakes','Sextorsão','Radicalização digital','Outro']},
+  q11:{t:'r',opts:['Sim','Parcialmente','Não','Não sei responder']},
+  q12:{t:'c',max:99,opts:['Identificar o que aconteceu','Conversar com as famílias','Saber como registrar o caso','Acionar conselho tutelar','Falta de orientação jurídica','Falta de formação','Falta de protocolo','Outro']},
+  q13:{t:'r',opts:['Sim','Não','Prefiro não responder']},
+  q15:{t:'r',opts:['Sim, com urgência','Sim, gradualmente','Talvez','Não','Não sei responder']},
+  q16:{t:'c',max:99,opts:['Informática básica','Segurança digital','Pensamento crítico','Proteção de dados','Convivência online','Cyberbullying','IA e autoria','Desinformação','Ética e cidadania digital','Direitos digitais','Outro']},
+  q17:{t:'r',opts:['Disciplina curricular própria','Eixo transversal','Modelo híbrido','Projetos semestrais','Apenas palestras','Não sei responder']},
+  q18:{t:'c',max:99,opts:['Falta de tempo na matriz','Falta de formação docente','Falta de material pedagógico','Resistência das famílias','Resistência dos professores','Falta de apoio da gestão','Falta de infraestrutura','Custo financeiro','Outro']},
+  q19:{t:'r',opts:['Ed. Infantil','1º ano do Fundamental','2º ano','3º ano','4º ou 5º ano','Apenas no Fundamental II','Não sei responder']},
+  q20:{t:'r',opts:['Muito adequada','Parcialmente adequada','Pouco adequada','Inadequada','Não sei responder']},
+  q21:{t:'r',opts:['Muito adequado','Parcialmente adequado','Pouco adequado','Inadequado','Não sei responder']},
+  q22:{t:'r',opts:['Muito adequado','Parcialmente adequado','Pouco adequado','Inadequado','Não sei responder']},
+  q23:{t:'r',opts:['Sim, já percebo','Não percebo, mas ocorrerá em breve','Não acredito que seja comum','Não sei responder']},
+  q24:{t:'r',opts:['Proibir totalmente','Liberar livremente','Ensinar ferramentas de IA desde cedo','Ensinar pensamento crítico antes do uso autônomo','Usar apenas com mediação do professor','Não sei responder']},
+  q25:{t:'r',opts:['Concordo totalmente','Concordo parcialmente','Discordo parcialmente','Discordo totalmente','Não sei responder']},
+  q26:{t:'c',max:99,opts:['Verificação de informações','Formulação de boas perguntas','Distinção fato/opinião','Proteção de dados pessoais','Preservação da autoria','Reconhecer erros da IA','Capacidade de argumentar','Tolerância ao esforço mental','Ética no uso de informações','Outro']},
+  q27:{t:'r',opts:['Sim','Parcialmente','Pouco','Não','Não sei responder']},
+  q28:{t:'c',max:99,opts:['Segurança digital','Cyberbullying','Predadores digitais','Exposição de imagem','Pornografia infantil/violência sexual digital','IA generativa','Fake news e verificação','LGPD e proteção de dados','Didática por faixa etária','Protocolos de encaminhamento','Comunicação com famílias','Ética digital','Outro']},
+  q29:{t:'r',opts:['Presencial intensivo','EaD (online)','Híbrido','Formação em serviço/HTPC','Não sei responder']},
+  q30:{t:'r',opts:['Até 20 horas','20 a 40 horas','40 a 60 horas','Mais de 60 horas','Não sei responder']},
+  q31:{t:'r',opts:['Sim, totalmente','Parcialmente','Não','Não sei responder']},
+  q32:{t:'c',max:99,opts:['Formação docente','Material didático','Protocolos de segurança','Apoio pedagógico','Orientação para famílias','Equipamentos básicos','Apoio psicológico','Parceria com secretaria','Tempo na matriz','Outro']},
+  q33:{t:'r',opts:['Sim','Talvez','Não','Depende da rede','Não sei responder']},
+  q35:{t:'r',opts:['Sim, bastante','Parcialmente','Pouco','Não','Não sei responder']},
+  q36:{t:'r',opts:['Sim, com urgência','Sim','Talvez','Não']},
+  q37:{t:'c',max:99,opts:['Reuniões presenciais','Cartilhas simples','Vídeos curtos','Oficinas para pais','Comunicados periódicos','Palestras','Grupo de acompanhamento','Outro']},
+  q38:{t:'r',opts:['Sim','Parcialmente','Não','Não sei responder']},
+  q39:{t:'r',opts:['Muito importante','Importante','Pouco importante','Não considero importante','Não sei responder']},
+  q40:{t:'c',max:3,opts:['Proteger contra riscos digitais','Desenvolver pensamento crítico','Ensinar uso responsável','Prevenir cyberbullying','Prevenir exposição/violência','Preparar para uso ético de IA','Orientar famílias','Formar professores','Melhorar convivência escolar','Preparar para cidadania digital']}
+};
+
+let ST = {};
+
+// === RENDER OPTIONS ===
+function render(id) {
+  const d = D[id]; if(!d) return;
+  const c = document.getElementById(id); if(!c) return;
+  c.innerHTML='';
+  const maxReached = d.t==='c' && d.max && (ST[id]||[]).length >= d.max;
+  d.opts.forEach(o => {
+    const sel = d.t==='r' ? ST[id]===o : (ST[id]||[]).includes(o);
+    const disabled = d.t==='c' && maxReached && !sel;
+    const div = document.createElement('div');
+    div.className='opt'+(sel?' sel':'')+(disabled?' disabled':'');
+    div.innerHTML = d.t==='c'
+      ? `<div class="obox">${sel?'✓':''}</div><span>${o}</span>`
+      : `<div class="odot"></div><span>${o}</span>`;
+    if(!disabled) div.onclick=()=>pick(id,o,d.t,d.max);
+    c.appendChild(div);
+  });
+  updCnt(id);
+}
+
+function pick(id,o,t,max) {
+  if(t==='r'){
+    ST[id]=o;
+    clearErr(id);
+  } else {
+    if(!ST[id]) ST[id]=[];
+    const i=ST[id].indexOf(o);
+    if(i>=0) ST[id].splice(i,1);
+    else if(!max || ST[id].length < max) ST[id].push(o);
+  }
+  render(id);
+  // Lógica condicional Q13 → Q14
+  if(id==='q13') {
+    const cf = document.getElementById('q14-cond');
+    const ta = document.getElementById('q14');
+    if(ST.q13==='Sim') { cf.classList.add('show'); ta.disabled=false; }
+    else { cf.classList.remove('show'); ta.value=''; ta.disabled=true; }
+  }
+  // Lógica condicional Q27 → feedback de consistência (não bloqueia, apenas registra)
+}
+
+function updCnt(id) {
+  const badge = document.getElementById('cnt-'+id); if(!badge) return;
+  const d = D[id]; if(!d||d.t!=='c') return;
+  const n = (ST[id]||[]).length;
+  const hasMax = d.max && d.max < 99;
+  badge.textContent = hasMax ? `${n} / ${d.max}` : `${n} marcada${n!==1?'s':''}`;
+  badge.className = 'cnt-badge' + (hasMax && n>=d.max ? ' at-max' : '');
+}
+
+function renderAll() {
+  Object.keys(D).forEach(render);
+}
+
+// === VALIDATION ===
+function clearErr(id) {
+  const w=document.getElementById(id+'-wrap'); if(w) w.classList.remove('has-error');
+  const e=document.getElementById(id+'-err'); if(e) e.classList.remove('show');
+}
+
+function showErr(id) {
+  const w=document.getElementById(id+'-wrap'); if(w) w.classList.add('has-error');
+  const e=document.getElementById(id+'-err'); if(e) e.classList.add('show');
+}
+
+function validate(ids) {
+  let ok=true;
+  ids.forEach(id=>{
+    const d=D[id]; if(!d) return;
+    const val=ST[id];
+    const empty = d.t==='r' ? !val : (!val||val.length===0);
+    if(empty){showErr(id);ok=false;}
+    else clearErr(id);
+  });
+  return ok;
+}
+
+// === NAVIGATION ===
+function go(n) {
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  const sec=document.getElementById('s'+n);
+  if(sec){sec.classList.add('active');sec.scrollIntoView({behavior:'smooth',block:'start'});}
+  const pct=Math.round((n/10)*100);
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('ppct').textContent=pct+'%';
+  document.getElementById('ptxt').textContent=`Seção ${n} de 10`;
+  renderAll();
+}
+
+function advance(next, required) {
+  if(!validate(required)) {
+    // Scroll para o primeiro erro
+    const firstErr = required.find(id => {
+      const d=D[id]; return d && (d.t==='r'?!ST[id]:!(ST[id]&&ST[id].length>0));
+    });
+    if(firstErr) {
+      const w=document.getElementById(firstErr+'-wrap');
+      if(w) w.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    return;
+  }
+  go(next);
+}
+
+// === GATE ===
+function checkGate() {
+  if(!validate(['gq1','gq2'])) return;
+  const excl = ST.gq1==='Não uso' || ST.gq2==='Não observo esse tipo de situação';
+  document.getElementById('gate').style.display='none';
+  if(excl) document.getElementById('excl').classList.add('show');
+  else go(1);
+}
+
+// === PERFIL (análise de padrões) ===
+function buildProfile() {
+  const cards=[];
+  const tensions=[];
+
+  // Função principal
+  const fn={
+    'Professor(a)':'Docente','Coordenador(a) pedagógico(a)':'Coordenação',
+    'Diretor(a) escolar':'Gestão escolar','Gestor(a) público da educação':'Gestão pública',
+    'Orientador(a) educacional':'Orientação'
+  };
+  if(ST.q1) cards.push({l:'Função',v:fn[ST.q1]||ST.q1});
+  if(ST.q4) cards.push({l:'Tipo de rede',v:ST.q4});
+
+  // Postura diante da IA (Q24 + Q25)
+  if(ST.q24&&ST.q25){
+    const prot=ST.q24.includes('Proibir');
+    const critico=ST.q24.includes('pensamento crítico')||ST.q24.includes('mediação');
+    const concordaPrinc=ST.q25.includes('Concordo');
+    if(critico&&concordaPrinc) cards.push({l:'Postura diante da IA',v:'Formação crítica mediada — alinhado com o modelo EDCS'});
+    else if(prot) cards.push({l:'Postura diante da IA',v:'Proibicionista — resistência à abordagem pedagógica'});
+    else cards.push({l:'Postura diante da IA',v:'Em construção — postura ainda indefinida'});
+  }
+
+  // Autopercepção de preparo (Q27)
+  if(ST.q27){
+    const prep=ST.q27==='Sim';
+    const n28=(ST.q28||[]).length;
+    if(prep&&n28>=6) tensions.push({l:'Tensão identificada: Autopercepção vs. Necessidade de formação',v:`Você se considera preparado(a), mas marcou ${n28} temas como necessários na formação docente. Isso pode indicar que o preparo percebido é parcial.`});
+    else if(!prep||ST.q27==='Pouco'||ST.q27==='Não') cards.push({l:'Preparo docente declarado',v:'Reconhece necessidade de formação — postura adequada para implementação'});
+    else cards.push({l:'Preparo docente declarado',v:'Se sente preparado para a disciplina'});
+  }
+
+  // Consistência entre modelo preferido (Q17) e obstáculo apontado (Q18)
+  if(ST.q17&&ST.q18){
+    const querDisc=ST.q17==='Disciplina curricular própria';
+    const tempoObstaculo=(ST.q18||[]).includes('Falta de tempo na matriz');
+    if(querDisc&&tempoObstaculo) tensions.push({l:'Tensão identificada: Modelo desejado vs. Obstáculo real',v:'Você prefere disciplina própria, mas aponta falta de tempo na matriz como obstáculo. O modelo híbrido pode ser mais viável.'});
+  }
+
+  // Consistência entre protocolo (Q11) e dificuldades (Q12)
+  if(ST.q11==='Sim'&&(ST.q12||[]).length>=4) tensions.push({l:'Tensão identificada: Protocolo vs. Dificuldades',v:'A escola possui protocolo, mas foram apontadas muitas dificuldades de resposta. O protocolo pode existir formalmente sem efetividade prática.'});
+
+  // Consistência entre Q19 (etapa) e Q20 (adequação 1-2 anos)
+  if(ST.q19&&ST.q20){
+    const tardio=ST.q19==='Apenas no Fundamental II'||ST.q19==='4º ou 5º ano';
+    const adequado=ST.q20==='Muito adequada'||ST.q20==='Parcialmente adequada';
+    if(tardio&&adequado) tensions.push({l:'Tensão identificada: Etapa de início vs. Avaliação do 1º-2º anos',v:'Você indicou que a proteção digital deve começar tarde, mas avaliou como adequada a abordagem nos anos iniciais. Revisar a posição sobre etapa de início pode ampliar o impacto da política.'});
+  }
+
+  // Urgência da política (Q39)
+  if(ST.q39) cards.push({l:'Urgência atribuída à política',v:ST.q39});
+
+  const pc=document.getElementById('profile-cards');
+  const tc=document.getElementById('tension-cards');
+  cards.forEach(c=>{
+    pc.innerHTML+=`<div class="profile-card"><div class="pc-label">${c.l}</div><div class="pc-val">${c.v}</div></div>`;
+  });
+  if(tensions.length>0){
+    tensions.forEach(t=>{
+      tc.innerHTML+=`<div class="tension-card"><div class="pc-label">⚠ ${t.l}</div><div class="pc-val">${t.v}</div></div>`;
+    });
+  } else {
+    tc.innerHTML='<div class="profile-card"><div class="pc-label">Consistência</div><div class="pc-val">Suas respostas apresentam coerência interna. Nenhuma tensão identificada.</div></div>';
+  }
+}
+
+// === SUBMIT ===
+function submitForm() {
+  if(!validate(['q39'])) return;
+  // Coleta textareas
+  ['q14','q34','q41','q42','q43','q44'].forEach(id=>{
+    const el=document.getElementById(id); if(el) ST[id]=el.value;
+  });
+  ST.formulario='B - Trabalhadores da Educação';
+  ST.data_envio=new Date().toLocaleString('pt-BR');
+
+  // Converte arrays para string
+  const payload={};
+  Object.entries(ST).forEach(([k,v])=>{ payload[k]=Array.isArray(v)?v.join(' | '):v; });
+
+  document.getElementById('s10').classList.remove('active');
+  document.getElementById('ty').classList.add('show');
+  document.getElementById('ty').scrollIntoView({behavior:'smooth',block:'start'});
+  buildProfile();
+
+  const params=new URLSearchParams();
+  params.append('payload', JSON.stringify(payload));
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:params,headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+    .then(()=>console.log('✓ Enviado'))
+    .catch(e=>console.error('Erro:',e));
+}
+
+renderAll();
+</script>
+</body>
+</html>
