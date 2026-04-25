@@ -187,8 +187,11 @@ textarea:disabled{opacity:.5;cursor:default}
       <div class="q" id="q13-wrap"><div class="ql"><span class="qn">13.</span><span>Você já acompanhou ou soube de algum caso de problema digital com estudante?<span class="req">*</span></span></div><div class="opts" id="q13"></div><div class="verr" id="q13-err">Selecione uma opção.</div></div>
       <!-- Q14 só aparece se Q13 = "Sim" -->
       <div class="cond-field" id="q14-cond">
-        <div class="ql" style="margin-bottom:7px"><span class="qn">14.</span><span>Que tipo de situação ocorreu? (Não cite nomes.)</span></div>
-        <textarea id="q14" placeholder="Descreva brevemente..."></textarea>
+        <div class="q">
+          <div class="ql"><span class="qn">14.</span><span>Que tipo de situação ocorreu?</span></div>
+          <div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q14">0 marcadas</span></div>
+          <div class="opts" id="q14"></div>
+        </div>
       </div>
       <div class="nav"><button class="btn btn-b" onclick="go(2)">← Voltar</button><span class="nlbl">3 / 10</span><button class="btn btn-n" onclick="advance(4,['q11','q13'])">Próximo →</button></div>
     </div>
@@ -253,7 +256,11 @@ textarea:disabled{opacity:.5;cursor:default}
       <div class="q" id="q31-wrap"><div class="ql"><span class="qn">31.</span><span>A escola/rede possui estrutura mínima? (TV, projetor, computador, internet)<span class="req">*</span></span></div><div class="opts" id="q31"></div><div class="verr" id="q31-err">Selecione uma opção.</div></div>
       <div class="q"><div class="ql"><span class="qn">32.</span><span>Quais recursos seriam necessários para implementar?</span></div><div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q32">0 marcadas</span></div><div class="opts" id="q32"></div></div>
       <div class="q" id="q33-wrap"><div class="ql"><span class="qn">33.</span><span>Considera viável uma aula semanal ou encontros quinzenais para educação digital?<span class="req">*</span></span></div><div class="opts" id="q33"></div><div class="verr" id="q33-err">Selecione uma opção.</div></div>
-      <div class="q"><div class="ql"><span class="qn">34.</span><span>Como essa política poderia ser melhor inserida na escola?</span></div><textarea id="q34" placeholder="Sua sugestão (opcional)..."></textarea></div>
+      <div class="q">
+        <div class="ql"><span class="qn">34.</span><span>Como essa política poderia ser melhor inserida na escola?</span></div>
+        <div class="mhint">Pode marcar mais de uma.<span class="cnt-badge" id="cnt-q34">0 marcadas</span></div>
+        <div class="opts" id="q34"></div>
+      </div>
       <div class="nav"><button class="btn btn-b" onclick="go(7)">← Voltar</button><span class="nlbl">8 / 10</span><button class="btn btn-n" onclick="advance(9,['q31','q33'])">Próximo →</button></div>
     </div>
   </div>
@@ -276,10 +283,31 @@ textarea:disabled{opacity:.5;cursor:default}
     <div class="sb">
       <div class="q" id="q39-wrap"><div class="ql"><span class="qn">39.</span><span>É importante que redes criem uma política pública de Educação Digital Crítica e Segura?<span class="req">*</span></span></div><div class="opts" id="q39"></div><div class="verr" id="q39-err">Selecione uma opção.</div></div>
       <div class="q"><div class="ql"><span class="qn">40.</span><span>Qual deve ser o principal objetivo dessa política?</span></div><div class="mhint">Escolha até 3.<span class="cnt-badge" id="cnt-q40">0 / 3</span></div><div class="opts" id="q40"></div></div>
-      <div class="q"><div class="ql"><span class="qn">41.</span><span>Qual tema você considera indispensável nessa política?</span></div><textarea id="q41" placeholder="Sua resposta (opcional)..."></textarea></div>
-      <div class="q"><div class="ql"><span class="qn">42.</span><span>Qual sua maior preocupação sobre a implementação?</span></div><textarea id="q42" placeholder="Sua resposta (opcional)..."></textarea></div>
-      <div class="q"><div class="ql"><span class="qn">43.</span><span>Que sugestão você daria para melhorar a política nas escolas?</span></div><textarea id="q43" placeholder="Sua sugestão (opcional)..."></textarea></div>
-      <div class="q"><div class="ql"><span class="qn">44.</span><span>Em uma frase: que tipo de estudante essa política deveria ajudar a formar?</span></div><textarea id="q44" placeholder="Sua resposta em uma frase..."></textarea></div>
+      <div class="q">
+        <div class="ql"><span class="qn">41.</span><span>Qual tema você considera indispensável nessa política?</span></div>
+        <div class="mhint">Escolha até 3.<span class="cnt-badge" id="cnt-q41">0 / 3</span></div>
+        <div class="opts" id="q41"></div>
+      </div>
+      <div class="q">
+        <div class="ql"><span class="qn">42.</span><span>Qual sua maior preocupação sobre a implementação?</span></div>
+        <div class="mhint">Escolha até 3.<span class="cnt-badge" id="cnt-q42">0 / 3</span></div>
+        <div class="opts" id="q42"></div>
+      </div>
+      <div class="q">
+        <div class="ql"><span class="qn">43.</span><span>Que sugestão você daria para melhorar a política nas escolas?</span></div>
+        <div class="mhint">Escolha até 3.<span class="cnt-badge" id="cnt-q43">0 / 3</span></div>
+        <div class="opts" id="q43"></div>
+      </div>
+      <div class="q">
+        <div class="ql"><span class="qn">44.</span><span>Que tipo de estudante essa política deveria ajudar a formar?</span></div>
+        <div class="mhint">Escolha até 2.<span class="cnt-badge" id="cnt-q44">0 / 2</span></div>
+        <div class="opts" id="q44"></div>
+      </div>
+      <div class="q" style="background:#f0f7f4;border:1px solid #c0d9cf;border-radius:7px;padding:14px 16px">
+        <div class="ql" style="margin-bottom:6px"><span class="qn" style="color:#1d4e3f">✉</span><span style="font-weight:500">Quer receber uma confirmação por email? (opcional)</span></div>
+        <p style="font-size:12px;color:#5a5550;margin-bottom:10px;line-height:1.5">Se informar seu email, enviaremos uma confirmação de participação. O campo é opcional e o email não será associado às suas respostas na pesquisa.</p>
+        <input type="email" id="email_respondente" placeholder="seu@email.com" style="width:100%;border:1.5px solid #ddd8d2;border-radius:7px;padding:10px 12px;font-family:inherit;font-size:13px;outline:none;background:#fff">
+      </div>
       <div class="nav"><button class="btn btn-b" onclick="go(9)">← Voltar</button><span class="nlbl">10 / 10</span><button class="btn btn-s" onclick="submitForm()">Enviar respostas ✓</button></div>
     </div>
   </div>
@@ -300,7 +328,7 @@ textarea:disabled{opacity:.5;cursor:default}
 </div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVWgKO0MQ5jCF49gW4EG5y10FpmOtEfUcsWXTjaoq7JjLMwq0oyjYzZtpC5UbQh7xt/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx8tcRRH501yOZbRfA-hgk10sluWwiU7hzNobWdbiA2AqEnN6Ot6NCgRwhSk-GgRBzd/exec';
 
 const D = {
   gq1:{t:'r',opts:['Sim, uso diariamente','Sim, uso algumas vezes por semana','Uso raramente','Não uso']},
@@ -342,7 +370,13 @@ const D = {
   q37:{t:'c',max:99,opts:['Reuniões presenciais','Cartilhas simples','Vídeos curtos','Oficinas para pais','Comunicados periódicos','Palestras','Grupo de acompanhamento','Outro']},
   q38:{t:'r',opts:['Sim','Parcialmente','Não','Não sei responder']},
   q39:{t:'r',opts:['Muito importante','Importante','Pouco importante','Não considero importante','Não sei responder']},
-  q40:{t:'c',max:3,opts:['Proteger contra riscos digitais','Desenvolver pensamento crítico','Ensinar uso responsável','Prevenir cyberbullying','Prevenir exposição/violência','Preparar para uso ético de IA','Orientar famílias','Formar professores','Melhorar convivência escolar','Preparar para cidadania digital']}
+  q40:{t:'c',max:3,opts:['Proteger contra riscos digitais','Desenvolver pensamento crítico','Ensinar uso responsável','Prevenir cyberbullying','Prevenir exposição/violência','Preparar para uso ético de IA','Orientar famílias','Formar professores','Melhorar convivência escolar','Preparar para cidadania digital']},
+  q14:{t:'c',max:99,opts:['Cyberbullying entre estudantes','Exposição de imagem ou vídeo sem consentimento','Contato suspeito de adulto com estudante online','Conteúdo sexual ou violento acessado por estudante','Ameaças ou assédio online','Fake news compartilhada ou produzida por estudante','Uso de IA para fraudar tarefa escolar','Sextorsão ou chantagem digital','Conflito originado em grupo de WhatsApp','Outro']},
+  q34:{t:'c',max:99,opts:['Como disciplina curricular própria semanal','Integrada às aulas de Língua Portuguesa','Integrada às aulas de Ciências ou História','Como projeto interdisciplinar semestral','Via HTPC e formação continuada dos professores','Como projeto de extensão com famílias','Através da orientação educacional','Como eixo transversal avaliado por todas as disciplinas','Outro']},
+  q41:{t:'c',max:3,opts:['Cyberbullying e violência digital','Predadores digitais e proteção infantil','Pensamento crítico diante da IA','Desinformação e verificação de informações','Proteção de dados pessoais (LGPD)','Exposição de imagem e privacidade','Sextorsão e segurança afetivo-sexual digital','Deepfakes e manipulação de conteúdo','Cidadania digital e democracia','Outro']},
+  q42:{t:'c',max:3,opts:['Falta de formação docente para o tema','Resistência das famílias','Resistência dos professores','Falta de tempo na matriz curricular','Implementação superficial sem formação real','Uso como pretexto para exposição precoce à IA','Falta de continuidade com mudanças de gestão','Dificuldade de avaliar resultados','Outro']},
+  q43:{t:'c',max:3,opts:['Envolver as famílias desde o início','Formar professores multiplicadores','Criar material didático por faixa etária','Começar com projeto piloto antes de expandir','Articular com rede de proteção (conselho tutelar etc.)','Incluir estudantes na construção da proposta','Garantir continuidade independente de gestão','Avaliar por competências, não por nota','Outro']},
+  q44:{t:'c',max:2,opts:['Um estudante que pensa antes de aceitar qualquer informação','Um estudante que sabe pedir ajuda diante de riscos digitais','Um estudante que protege sua privacidade e dados','Um estudante que usa tecnologia sem perder a autoria','Um estudante capaz de distinguir manipulação de informação genuína','Um estudante que participa da democracia digital com responsabilidade','Um estudante que não terceiriza o pensamento para a máquina','Outro']}
 };
 
 let ST = {};
@@ -381,9 +415,8 @@ function pick(id,o,t,max) {
   // Lógica condicional Q13 → Q14
   if(id==='q13') {
     const cf = document.getElementById('q14-cond');
-    const ta = document.getElementById('q14');
-    if(ST.q13==='Sim') { cf.classList.add('show'); ta.disabled=false; }
-    else { cf.classList.remove('show'); ta.value=''; ta.disabled=true; }
+    if(ST.q13==='Sim') { cf.classList.add('show'); render('q14'); }
+    else { cf.classList.remove('show'); ST['q14']=[]; render('q14'); }
   }
   // Lógica condicional Q27 → feedback de consistência (não bloqueia, apenas registra)
 }
@@ -530,30 +563,44 @@ function buildProfile() {
 // === SUBMIT ===
 function submitForm() {
   if(!validate(['q39'])) return;
-  // Coleta textareas
-  ['q14','q34','q41','q42','q43','q44'].forEach(id=>{
-    const el=document.getElementById(id); if(el) ST[id]=el.value;
-  });
-  ST.formulario='B - Trabalhadores da Educação';
-  ST.data_envio=new Date().toLocaleString('pt-BR');
+
+  ST.formulario = 'B - Trabalhadores da Educação';
+  ST.data_envio = new Date().toLocaleString('pt-BR');
+  ST.email_respondente = document.getElementById('email_respondente').value.trim();
 
   // Converte arrays para string
-  const payload={};
-  Object.entries(ST).forEach(([k,v])=>{ payload[k]=Array.isArray(v)?v.join(' | '):v; });
+  const payload = {};
+  Object.entries(ST).forEach(([k,v]) => { payload[k] = Array.isArray(v) ? v.join(' | ') : v; });
 
+  // Mostrar tela de agradecimento imediatamente
   document.getElementById('s10').classList.remove('active');
   document.getElementById('ty').classList.add('show');
   document.getElementById('ty').scrollIntoView({behavior:'smooth',block:'start'});
   buildProfile();
 
-  const params=new URLSearchParams();
-  params.append('payload', JSON.stringify(payload));
-  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:params,headers:{'Content-Type':'application/x-www-form-urlencoded'}})
-    .then(()=>console.log('✓ Enviado'))
-    .catch(e=>console.error('Erro:',e));
+  // Envio fetch — funciona de HTTPS para HTTPS sem bloqueio
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(d => console.log('✓ Resposta do servidor:', d))
+  .catch(err => {
+    // Fallback: tenta via URLSearchParams se JSON falhar
+    const params = new URLSearchParams();
+    params.append('payload', JSON.stringify(payload));
+    return fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: params,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+  });
 }
 
 renderAll();
 </script>
+
 </body>
 </html>
