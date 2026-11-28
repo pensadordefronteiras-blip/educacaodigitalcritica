@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────
+# SITE_ADDRESS vem do arquivo .env
+#   Fase 1 (só IP):   SITE_ADDRESS=:80
+#   Fase 3 (domínio): SITE_ADDRESS=seudominio.com.br  → HTTPS automático
+# ─────────────────────────────────────────────────────────────
+
+{$SITE_ADDRESS} {
+	root * /srv
+	encode zstd gzip
+
+	file_server {
+		# Não expor arquivos internos do repositório
+		hide .git .gitignore deploy *.md
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+}
+
+# ── Fase 3: n8n com HTTPS ─────────────────────────────────────
+# Depois de apontar o subdomínio (ex.: n8n.seudominio.com.br) para
+# 35.247.216.218, preencha N8N_ADDRESS no .env e descomente:
+#
+# {$N8N_ADDRESS} {
+# 	reverse_proxy n8n:5678
+# }
