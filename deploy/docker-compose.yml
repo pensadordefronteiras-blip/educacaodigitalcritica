@@ -1,0 +1,52 @@
+# Fabriqueta Iaratec: servidor web (Caddy) + automação (n8n)
+# Uso (dentro desta pasta):  sudo docker compose up -d
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"          # HTTP/3
+    environment:
+      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
+      - N8N_ADDRESS=${N8N_ADDRESS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../:/srv:ro            # raiz do repositório = site (index.html)
+      - caddy_data:/data       # certificados HTTPS ficam aqui (não apague)
+      - caddy_config:/config
+    networks: [web]
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_IMAGE_TAG:-latest}
+    container_name: n8n
+    restart: always
+    # Só acessível de dentro da VM (via túnel SSH) até termos domínio + HTTPS
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?defina N8N_ENCRYPTION_KEY no .env}
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      - N8N_PROXY_HOPS=1
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+    volumes:
+      - n8n_data:/home/node/.n8n                 # workflows e credenciais
+      - /opt/fabriqueta/arquivos:/files          # pasta compartilhada (vídeos etc.)
+    networks: [web]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  n8n_data:
+
+networks:
+  web:
